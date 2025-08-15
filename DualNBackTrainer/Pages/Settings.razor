@@ -1,0 +1,247 @@
+@page "/settings"
+@using DualNBackTrainer.Models
+@using DualNBackTrainer.Services
+@inject IGameService GameService
+
+<PageTitle>Settings - Dual N-Back Trainer</PageTitle>
+
+<div class="instructions-container">
+    <div class="card">
+        <div class="card-header">
+            <h1 class="card-title">Game Settings</h1>
+            <p class="card-subtitle">Customize your training experience</p>
+        </div>
+        <div class="card-body">
+            
+            <div class="instruction-section">
+                <h2>Difficulty Settings</h2>
+                <div class="flex gap-4">
+                    <div class="card" style="flex: 1;">
+                        <div class="card-body">
+                            <label for="nback-level" class="progress-label">N-Back Level:</label>
+                            <select id="nback-level" @bind="settings.NBackLevel" class="form-control mt-2">
+                                @for (int i = 1; i <= 6; i++)
+                                {
+                                    <option value="@i">@i-Back</option>
+                                }
+                            </select>
+                            <small class="text-muted">Higher levels are more challenging</small>
+                        </div>
+                    </div>
+                    <div class="card" style="flex: 1;">
+                        <div class="card-body">
+                            <label for="sequence-length" class="progress-label">Sequence Length:</label>
+                            <select id="sequence-length" @bind="settings.SequenceLength" class="form-control mt-2">
+                                <option value="10">10 trials</option>
+                                <option value="20">20 trials</option>
+                                <option value="30">30 trials</option>
+                                <option value="50">50 trials</option>
+                            </select>
+                            <small class="text-muted">Number of stimuli per session</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="instruction-section">
+                <h2>Modality Settings</h2>
+                <div class="flex gap-4">
+                    <div class="card" style="flex: 1;">
+                        <div class="card-body">
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" @bind="settings.AudioEnabled" />
+                                <span class="progress-label">Audio Stimuli</span>
+                            </label>
+                            <small class="text-muted">Enable audio letters (A-H)</small>
+                        </div>
+                    </div>
+                    <div class="card" style="flex: 1;">
+                        <div class="card-body">
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" @bind="settings.VisualEnabled" />
+                                <span class="progress-label">Visual Stimuli</span>
+                            </label>
+                            <small class="text-muted">Enable 3×3 grid positions</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="instruction-section">
+                <h2>Timing Settings</h2>
+                <div class="flex gap-4">
+                    <div class="card" style="flex: 1;">
+                        <div class="card-body">
+                            <label for="stimulus-time" class="progress-label">Stimulus Display Time:</label>
+                            <select id="stimulus-time" @bind="settings.StimulusDisplayTime" class="form-control mt-2">
+                                <option value="300">300ms (Fast)</option>
+                                <option value="500">500ms (Normal)</option>
+                                <option value="750">750ms (Slow)</option>
+                                <option value="1000">1000ms (Very Slow)</option>
+                            </select>
+                            <small class="text-muted">How long each stimulus is shown</small>
+                        </div>
+                    </div>
+                    <div class="card" style="flex: 1;">
+                        <div class="card-body">
+                            <label for="interval-time" class="progress-label">Inter-Stimulus Interval:</label>
+                            <select id="interval-time" @bind="settings.InterStimulusInterval" class="form-control mt-2">
+                                <option value="1500">1.5s (Fast)</option>
+                                <option value="2000">2.0s (Normal)</option>
+                                <option value="2500">2.5s (Slow)</option>
+                                <option value="3000">3.0s (Very Slow)</option>
+                            </select>
+                            <small class="text-muted">Time between stimuli</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="instruction-section">
+                <h2>Audio Settings</h2>
+                <div class="card">
+                    <div class="card-body">
+                        <label for="volume" class="progress-label">Volume:</label>
+                        <input type="range" id="volume" @bind="settings.AudioVolume" 
+                               min="0" max="1" step="0.1" class="form-range mt-2" />
+                        <div class="text-center mt-2">
+                            <small class="text-muted">@($"{settings.AudioVolume:P0}")</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="instruction-section">
+                <h2>Feedback Settings</h2>
+                <div class="flex gap-4">
+                    <div class="card" style="flex: 1;">
+                        <div class="card-body">
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" @bind="settings.ShowFeedback" />
+                                <span class="progress-label">Show Response Feedback</span>
+                            </label>
+                            <small class="text-muted">Display correct/incorrect after each response</small>
+                        </div>
+                    </div>
+                    <div class="card" style="flex: 1;">
+                        <div class="card-body">
+                            <label for="min-accuracy" class="progress-label">Advancement Threshold:</label>
+                            <select id="min-accuracy" @bind="settings.MinAccuracyToAdvance" class="form-control mt-2">
+                                <option value="70">70% accuracy</option>
+                                <option value="75">75% accuracy</option>
+                                <option value="80">80% accuracy</option>
+                                <option value="85">85% accuracy</option>
+                                <option value="90">90% accuracy</option>
+                            </select>
+                            <small class="text-muted">Required accuracy to advance levels</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4 flex gap-4 justify-center">
+                <button class="btn btn-primary btn-lg" @onclick="SaveSettings">
+                    Save Settings
+                </button>
+                <button class="btn btn-secondary btn-lg" @onclick="ResetToDefaults">
+                    Reset to Defaults
+                </button>
+                <a href="/" class="btn btn-secondary btn-lg">
+                    Back to Game
+                </a>
+            </div>
+
+            @if (showSaveMessage)
+            {
+                <div class="text-center mt-3">
+                    <div class="feedback-message success" style="display: inline-block;">
+                        Settings saved successfully!
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control {
+        display: block;
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: var(--text-primary);
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--border-radius);
+        transition: var(--transition);
+    }
+
+    .form-control:focus {
+        outline: 0;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-range {
+        width: 100%;
+        height: 1.5rem;
+        padding: 0;
+        background-color: transparent;
+        appearance: none;
+    }
+
+    .form-range::-webkit-slider-track {
+        width: 100%;
+        height: 0.5rem;
+        background: var(--border);
+        border-radius: 1rem;
+    }
+
+    .form-range::-webkit-slider-thumb {
+        appearance: none;
+        height: 1.25rem;
+        width: 1.25rem;
+        border-radius: 50%;
+        background: var(--primary-color);
+        cursor: pointer;
+        margin-top: -0.375rem;
+    }
+
+    .text-muted {
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+</style>
+
+@code {
+    private GameSettings settings = new();
+    private bool showSaveMessage = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await GameService.InitializeAsync();
+        settings = GameService.State.Settings;
+    }
+
+    private async Task SaveSettings()
+    {
+        GameService.State.Settings = settings;
+        await GameService.SaveProgressAsync();
+        
+        showSaveMessage = true;
+        StateHasChanged();
+        
+        // Hide message after 3 seconds
+        await Task.Delay(3000);
+        showSaveMessage = false;
+        StateHasChanged();
+    }
+
+    private void ResetToDefaults()
+    {
+        settings = new GameSettings();
+    }
+}

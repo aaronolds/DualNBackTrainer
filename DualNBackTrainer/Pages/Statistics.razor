@@ -1,0 +1,212 @@
+@page "/statistics"
+@using DualNBackTrainer.Models
+@using DualNBackTrainer.Services
+@inject IGameService GameService
+
+<PageTitle>Statistics - Dual N-Back Trainer</PageTitle>
+
+<div class="instructions-container">
+    <div class="card">
+        <div class="card-header">
+            <h1 class="card-title">Training Statistics</h1>
+            <p class="card-subtitle">Track your progress and improvement over time</p>
+        </div>
+        <div class="card-body">
+            
+            @if (gameState.SessionHistory.Any())
+            {
+                <div class="instruction-section">
+                    <h2>Overall Progress</h2>
+                    <div class="flex gap-4">
+                        <div class="card" style="flex: 1;">
+                            <div class="card-body text-center">
+                                <div class="status-value">@gameState.TotalGamesPlayed</div>
+                                <div class="status-label">Total Sessions</div>
+                            </div>
+                        </div>
+                        <div class="card" style="flex: 1;">
+                            <div class="card-body text-center">
+                                <div class="status-value">@gameState.CurrentStreak</div>
+                                <div class="status-label">Current Streak</div>
+                            </div>
+                        </div>
+                        <div class="card" style="flex: 1;">
+                            <div class="card-body text-center">
+                                <div class="status-value">@gameState.BestStreak</div>
+                                <div class="status-label">Best Streak</div>
+                            </div>
+                        </div>
+                        <div class="card" style="flex: 1;">
+                            <div class="card-body text-center">
+                                <div class="status-value">@($"{averageAccuracy:F1}%")</div>
+                                <div class="status-label">Average Accuracy</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="instruction-section">
+                    <h2>Level Breakdown</h2>
+                    <div class="card">
+                        <div class="card-body">
+                            @foreach (var levelStat in gameState.LevelStats.OrderBy(x => x.Key))
+                            {
+                                var levelSessions = gameState.SessionHistory.Where(s => s.NBackLevel == levelStat.Key).ToList();
+                                var avgAccuracy = levelSessions.Any() ? levelSessions.Average(s => s.OverallAccuracy) : 0;
+                                
+                                <div class="progress-item">
+                                    <div>
+                                        <span class="progress-label">@(levelStat.Key)-Back Level</span>
+                                        <small class="text-muted">@levelStat.Value sessions, @($"{avgAccuracy:F1}%") average accuracy</small>
+                                    </div>
+                                    <span class="progress-value">
+                                        @if (levelStat.Key == gameState.Settings.NBackLevel)
+                                        {
+                                            <span style="color: var(--primary-color);">Current ⭐</span>
+                                        }
+                                        else if (levelStat.Key < gameState.Settings.NBackLevel)
+                                        {
+                                            <span style="color: var(--success-color);">Completed ✓</span>
+                                        }
+                                        else
+                                        {
+                                            <span style="color: var(--text-secondary);">Locked 🔒</span>
+                                        }
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="instruction-section">
+                    <h2>Recent Sessions</h2>
+                    <div class="card">
+                        <div class="card-body">
+                            @if (recentSessions.Any())
+                            {
+                                <table style="width: 100%; border-collapse: collapse;">
+                                    <thead>
+                                        <tr style="border-bottom: 2px solid var(--border);">
+                                            <th style="padding: 0.75rem; text-align: left;">Date</th>
+                                            <th style="padding: 0.75rem; text-align: left;">Level</th>
+                                            <th style="padding: 0.75rem; text-align: left;">Overall</th>
+                                            <th style="padding: 0.75rem; text-align: left;">Audio</th>
+                                            <th style="padding: 0.75rem; text-align: left;">Visual</th>
+                                            <th style="padding: 0.75rem; text-align: left;">Duration</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var session in recentSessions)
+                                        {
+                                            <tr style="border-bottom: 1px solid var(--border);">
+                                                <td style="padding: 0.75rem;">@session.StartTime.ToString("MM/dd HH:mm")</td>
+                                                <td style="padding: 0.75rem;">@session.NBackLevel-Back</td>
+                                                <td style="padding: 0.75rem; color: @GetAccuracyColor(session.OverallAccuracy);">
+                                                    @($"{session.OverallAccuracy:F1}%")
+                                                </td>
+                                                <td style="padding: 0.75rem; color: @GetAccuracyColor(session.AudioAccuracy);">
+                                                    @($"{session.AudioAccuracy:F1}%")
+                                                </td>
+                                                <td style="padding: 0.75rem;">
+                                                    @if (session.VisualCorrect + session.VisualIncorrect > 0)
+                                                    {
+                                                        <span style="color: @GetAccuracyColor(session.VisualAccuracy);">@($"{session.VisualAccuracy:F1}%")</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span style="color: var(--text-secondary);">-</span>
+                                                    }
+                                                </td>
+                                                <td style="padding: 0.75rem;">
+                                                    @if (session.EndTime.HasValue)
+                                                    {
+                                                        var duration = session.EndTime.Value - session.StartTime;
+                                                        @($"{duration.Minutes:D2}:{duration.Seconds:D2}")
+                                                    }
+                                                    else
+                                                    {
+                                                        <span style="color: var(--text-secondary);">-</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <p class="text-center" style="color: var(--text-secondary);">No recent sessions found.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                @if (gameState.CanAdvanceLevel)
+                {
+                    <div class="instruction-section">
+                        <div class="card" style="background: #ecfdf5; border-color: var(--success-color);">
+                            <div class="card-body text-center">
+                                <h3 style="color: #065f46;">🎉 Ready to Advance!</h3>
+                                <p style="color: #065f46;">
+                                    You've achieved the required accuracy at @gameState.Settings.NBackLevel-back level. 
+                                    Consider advancing to @(gameState.Settings.NBackLevel + 1)-back for a greater challenge!
+                                </p>
+                                <a href="/settings" class="btn btn-success">
+                                    Advance to @(gameState.Settings.NBackLevel + 1)-Back
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center" style="padding: 3rem;">
+                    <h2 style="color: var(--text-secondary);">No Statistics Yet</h2>
+                    <p style="color: var(--text-secondary);">Complete your first training session to see your progress here.</p>
+                    <a href="/" class="btn btn-primary btn-lg">Start Training</a>
+                </div>
+            }
+
+            <div class="text-center mt-4">
+                <a href="/" class="btn btn-primary btn-lg">Continue Training</a>
+                <a href="/settings" class="btn btn-secondary btn-lg">Adjust Settings</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private GameState gameState = new();
+    private List<GameSession> recentSessions = new();
+    private double averageAccuracy = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await GameService.InitializeAsync();
+        gameState = GameService.State;
+        
+        // Get recent sessions (last 10)
+        recentSessions = gameState.SessionHistory
+            .OrderByDescending(s => s.StartTime)
+            .Take(10)
+            .ToList();
+        
+        // Calculate average accuracy
+        if (gameState.SessionHistory.Any())
+        {
+            averageAccuracy = gameState.SessionHistory.Average(s => s.OverallAccuracy);
+        }
+    }
+
+    private string GetAccuracyColor(double accuracy)
+    {
+        return accuracy switch
+        {
+            >= 80 => "var(--success-color)",
+            >= 60 => "var(--warning-color)",
+            _ => "var(--error-color)"
+        };
+    }
+}

@@ -1,0 +1,560 @@
+﻿@page "/"
+@using DualNBackTrainer.Models
+@using DualNBackTrainer.Services
+@using DualNBackTrainer.Components
+@using Microsoft.JSInterop
+@inject IGameService GameService
+@inject IJSRuntime JSRuntime
+@implements IDisposable
+
+<PageTitle>Dual N-Back Trainer</PageTitle>
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger" style="margin: 1rem; padding: 1rem; background: #fef2f2; border: 1px solid #ef4444; border-radius: 0.5rem; color: #991b1b;">
+        <strong>Error:</strong> @errorMessage
+        <button @onclick="ClearError" style="float: right; background: none; border: none; color: #991b1b; cursor: pointer;">✕</button>
+    </div>
+}
+
+<div class="app-container">
+    <div class="main-content">
+        @if (gameState?.Phase == GamePhase.NotStarted)
+        {
+            <div class="text-center">
+                <div class="card" style="max-width: 600px; margin: 2rem auto;">
+                    <div class="card-header">
+                        <h1 class="card-title">Dual N-Back Trainer</h1>
+                        <p class="card-subtitle">Enhance your working memory with scientifically-backed cognitive training</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <h3>Current Settings</h3>
+                            <div class="progress-card card">
+                                <div class="card-body">
+                                    <div class="progress-item">
+                                        <span class="progress-label">N-Back Level:</span>
+                                        <span class="progress-value">@gameState.Settings.NBackLevel</span>
+                                    </div>
+                                    <div class="progress-item">
+                                        <span class="progress-label">Sequence Length:</span>
+                                        <span class="progress-value">@gameState.Settings.SequenceLength trials</span>
+                                    </div>
+                                    <div class="progress-item">
+                                        <span class="progress-label">Audio Enabled:</span>
+                                        <span class="progress-value">@(gameState.Settings.AudioEnabled ? "Yes" : "No")</span>
+                                    </div>
+                                    <div class="progress-item">
+                                        <span class="progress-label">Visual Enabled:</span>
+                                        <span class="progress-value">@(gameState.Settings.VisualEnabled ? "Yes" : "No")</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-4 justify-center">
+                            <button class="btn btn-primary btn-lg" @onclick="StartGame">
+                                Start Training
+                            </button>
+                            <a href="/instructions" class="btn btn-secondary btn-lg">
+                                Instructions
+                            </a>
+                            <a href="/settings" class="btn btn-secondary btn-lg">
+                                Settings
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (gameState?.Phase == GamePhase.Playing || gameState?.Phase == GamePhase.Paused)
+        {
+            <div class="game-container">
+                <div class="game-area">
+                    <!-- Game Status -->
+                    <div class="game-status">
+                        <div class="status-item">
+                            <span class="status-label">Trial</span>
+                            <span class="status-value">@gameState.CurrentStimulusIndex / @gameState.Settings.SequenceLength</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Level</span>
+                            <span class="status-value">@gameState.Settings.NBackLevel-Back</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Audio Accuracy</span>
+                            <span class="status-value">@($"{gameState.CurrentSession.AudioAccuracy:F1}%")</span>
+                        </div>
+                        @if (gameState.Settings.VisualEnabled)
+                        {
+                            <div class="status-item">
+                                <span class="status-label">Visual Accuracy</span>
+                                <span class="status-value">@($"{gameState.CurrentSession.VisualAccuracy:F1}%")</span>
+                            </div>
+                        }
+                        <div class="status-item">
+                            <button class="btn btn-sm @(gameState.Phase == GamePhase.Playing ? "btn-warning" : "btn-success")" 
+                                    @onclick="TogglePause">
+                                @(gameState.Phase == GamePhase.Playing ? "Pause" : "Resume")
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Main Game Area -->
+                    <div class="game-grid">
+                        @if (gameState.Phase == GamePhase.Paused)
+                        {
+                            <div class="stimulus-display">
+                                <h2>Game Paused</h2>
+                                <p>Click Resume to continue</p>
+                            </div>
+                        }
+                        else if (gameState.CurrentStimulus != null)
+                        {
+                            <div class="stimulus-display">
+                                <div class="dual-stimuli">
+                                    @if (gameState.Settings.AudioEnabled)
+                                    {
+                                        <div class="audio-stimulus">
+                                            <h3>Audio Letter</h3>
+                                            <div class="current-letter">@gameState.CurrentStimulus.AudioLetter</div>
+                                            <div class="stimulus-info">Listen for matches @gameState.Settings.NBackLevel trials back</div>
+                                        </div>
+                                    }
+                                    
+                                    @if (gameState.Settings.VisualEnabled)
+                                    {
+                                        <div class="visual-stimulus">
+                                            @try 
+                                            {
+                                                <VisualGrid CurrentPosition="@gameState.CurrentStimulus.VisualPosition" 
+                                                           ShowPositionNumbers="@false"
+                                                           GridMessage="@($"Watch for matches {gameState.Settings.NBackLevel} trials back")" />
+                                            }
+                                            catch (Exception ex)
+                                            {
+                                                <div style="color: red;">Visual component error: @ex.Message</div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                                
+                                @if (gameState.Settings.AudioEnabled && gameState.Settings.VisualEnabled)
+                                {
+                                    <div class="dual-info">
+                                        <div class="info-badge">
+                                            <strong>Dual N-Back:</strong> Respond to BOTH audio and visual matches when they occur
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="stimulus-display">
+                                <div class="stimulus-info">Get ready...</div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Game Controls -->
+                    <div class="game-controls">
+                        @if (gameState.Settings.AudioEnabled)
+                        {
+                            <button class="btn response-btn audio" 
+                                    @onclick="OnAudioResponse"
+                                    disabled="@(gameState.Phase != GamePhase.Playing)">
+                                Audio Match (A)
+                            </button>
+                        }
+                        
+                        @if (gameState.Settings.VisualEnabled)
+                        {
+                            <button class="btn response-btn visual" 
+                                    @onclick="OnVisualResponse"
+                                    disabled="@(gameState.Phase != GamePhase.Playing)">
+                                Visual Match (L)
+                            </button>
+                        }
+                        
+                        <button class="btn btn-error" @onclick="StopGame">
+                            Stop Game
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="sidebar">
+                    <div class="progress-card card">
+                        <div class="card-header">
+                            <h3 class="card-title">Session Progress</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="progress-item">
+                                <span class="progress-label">Audio Correct:</span>
+                                <span class="progress-value">@gameState.CurrentSession.AudioCorrect</span>
+                            </div>
+                            <div class="progress-item">
+                                <span class="progress-label">Audio Incorrect:</span>
+                                <span class="progress-value">@gameState.CurrentSession.AudioIncorrect</span>
+                            </div>
+                            @if (gameState.Settings.VisualEnabled)
+                            {
+                                <div class="progress-item">
+                                    <span class="progress-label">Visual Correct:</span>
+                                    <span class="progress-value">@gameState.CurrentSession.VisualCorrect</span>
+                                </div>
+                                <div class="progress-item">
+                                    <span class="progress-label">Visual Incorrect:</span>
+                                    <span class="progress-value">@gameState.CurrentSession.VisualIncorrect</span>
+                                </div>
+                            }
+                            <div class="progress-item">
+                                <span class="progress-label">Overall Accuracy:</span>
+                                <span class="progress-value">@($"{gameState.CurrentSession.OverallAccuracy:F1}%")</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(gameState.LastFeedback))
+                    {
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Last Response</h3>
+                            </div>
+                            <div class="card-body">
+                                <p>@gameState.LastFeedback</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else if (gameState?.Phase == GamePhase.Finished)
+        {
+            <div class="text-center">
+                <div class="card" style="max-width: 600px; margin: 2rem auto;">
+                    <div class="card-header">
+                        <h1 class="card-title">Session Complete!</h1>
+                        <p class="card-subtitle">Great work on completing the @gameState.Settings.NBackLevel-back training</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="progress-card card mb-4">
+                            <div class="card-body">
+                                <div class="progress-item">
+                                    <span class="progress-label">Overall Accuracy:</span>
+                                    <span class="progress-value">@($"{gameState.CurrentSession.OverallAccuracy:F1}%")</span>
+                                </div>
+                                <div class="progress-item">
+                                    <span class="progress-label">Audio Accuracy:</span>
+                                    <span class="progress-value">@($"{gameState.CurrentSession.AudioAccuracy:F1}%")</span>
+                                </div>
+                                @if (gameState.Settings.VisualEnabled)
+                                {
+                                    <div class="progress-item">
+                                        <span class="progress-label">Visual Accuracy:</span>
+                                        <span class="progress-value">@($"{gameState.CurrentSession.VisualAccuracy:F1}%")</span>
+                                    </div>
+                                }
+                                <div class="progress-item">
+                                    <span class="progress-label">Session Duration:</span>
+                                    <span class="progress-value">
+                                        @if (gameState.CurrentSession.EndTime.HasValue)
+                                        {
+                                            var duration = gameState.CurrentSession.EndTime.Value - gameState.CurrentSession.StartTime;
+                                            @($"{duration.Minutes:D2}:{duration.Seconds:D2}")
+                                        }
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (gameState.CanAdvanceLevel)
+                        {
+                            <div class="card mb-4" style="background: #ecfdf5; border-color: #10b981;">
+                                <div class="card-body">
+                                    <h3 style="color: #065f46;">🎉 Ready to Advance!</h3>
+                                    <p style="color: #065f46;">You've achieved the required accuracy. You can now progress to @(gameState.Settings.NBackLevel + 1)-back!</p>
+                                </div>
+                            </div>
+                        }
+                        
+                        <div class="flex gap-4 justify-center">
+                            <button class="btn btn-primary btn-lg" @onclick="StartNewGame">
+                                Play Again
+                            </button>
+                            <a href="/statistics" class="btn btn-secondary btn-lg">
+                                View Statistics
+                            </a>
+                            <button class="btn btn-secondary btn-lg" @onclick="GoHome">
+                                Home
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="text-center" style="margin: 2rem;">
+                <h2>Loading...</h2>
+                <p>Initializing Dual N-Back Trainer...</p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Feedback Notifications -->
+@if (showFeedback)
+{
+    <div class="feedback-container">
+        <div class="feedback-message @feedbackClass">
+            @feedbackMessage
+        </div>
+    </div>
+}
+
+@code {
+    private GameState? gameState;
+    private bool showFeedback = false;
+    private string feedbackMessage = string.Empty;
+    private string feedbackClass = string.Empty;
+    private string? errorMessage;
+    private DotNetObjectReference<Home>? dotNetRef;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await GameService.InitializeAsync();
+            GameService.StateChanged += OnStateChanged;
+            GameService.FeedbackReceived += OnFeedbackReceived;
+            
+            gameState = GameService.State;
+            
+            // Set up proper keyboard integration
+            await SetupKeyboardListeners();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to initialize game service: {ex.Message}";
+            Console.WriteLine($"Failed to initialize game service: {ex}");
+            // Set a basic state so the page doesn't crash
+            gameState = new GameState();
+        }
+    }
+
+    private async Task SetupKeyboardListeners()
+    {
+        try
+        {
+            dotNetRef = DotNetObjectReference.Create(this);
+            await JSRuntime.InvokeVoidAsync("keyboardService.initialize", dotNetRef);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Failed to initialize keyboard listeners: {ex.Message}");
+        }
+    }
+
+    [JSInvokable]
+    public async Task OnAudioResponseFromJS()
+    {
+        await OnAudioResponse();
+    }
+
+    [JSInvokable]
+    public async Task OnVisualResponseFromJS()
+    {
+        await OnVisualResponse();
+    }
+
+    [JSInvokable]
+    public async Task OnPauseFromJS()
+    {
+        await TogglePause();
+    }
+
+    [JSInvokable]
+    public async Task OnStopFromJS()
+    {
+        await StopGame();
+    }
+
+    private void ClearError()
+    {
+        errorMessage = null;
+        StateHasChanged();
+    }
+
+    private async void OnStateChanged(GameState newState)
+    {
+        try
+        {
+            gameState = newState;
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error in OnStateChanged: {ex.Message}");
+        }
+    }
+
+    private async void OnFeedbackReceived(string feedback)
+    {
+        try
+        {
+            feedbackMessage = feedback;
+            feedbackClass = feedback.Contains("✓") ? "success" : "error";
+            showFeedback = true;
+            await InvokeAsync(StateHasChanged);
+            
+            // Hide feedback after 3 seconds
+            await Task.Delay(3000);
+            showFeedback = false;
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error in OnFeedbackReceived: {ex.Message}");
+        }
+    }
+
+    private async Task StartGame()
+    {
+        try
+        {
+            await GameService.StartGameAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to start game: {ex.Message}";
+            StateHasChanged();
+        }
+    }
+
+    private async Task StartNewGame()
+    {
+        try
+        {
+            if (gameState != null)
+            {
+                gameState.Phase = GamePhase.NotStarted;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to start new game: {ex.Message}";
+            StateHasChanged();
+        }
+    }
+
+    private void GoHome()
+    {
+        try
+        {
+            if (gameState != null)
+            {
+                gameState.Phase = GamePhase.NotStarted;
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to go home: {ex.Message}";
+            StateHasChanged();
+        }
+    }
+
+    private async Task TogglePause()
+    {
+        try
+        {
+            if (gameState?.Phase == GamePhase.Playing)
+            {
+                await GameService.PauseGameAsync();
+            }
+            else if (gameState?.Phase == GamePhase.Paused)
+            {
+                await GameService.ResumeGameAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to toggle pause: {ex.Message}";
+            StateHasChanged();
+        }
+    }
+
+    private async Task StopGame()
+    {
+        try
+        {
+            await GameService.StopGameAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to stop game: {ex.Message}";
+            StateHasChanged();
+        }
+    }
+
+    private async Task OnAudioResponse()
+    {
+        try
+        {
+            await GameService.OnAudioResponseAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to process audio response: {ex.Message}";
+            StateHasChanged();
+        }
+    }
+
+    private async Task OnVisualResponse()
+    {
+        try
+        {
+            await GameService.OnVisualResponseAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to process visual response: {ex.Message}";
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            if (GameService != null)
+            {
+                GameService.StateChanged -= OnStateChanged;
+                GameService.FeedbackReceived -= OnFeedbackReceived;
+            }
+            
+            // Clean up keyboard listeners
+            if (dotNetRef != null)
+            {
+                try
+                {
+                    JSRuntime.InvokeVoidAsync("keyboardService.removeEventListeners");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error removing keyboard listeners: {ex.Message}");
+                }
+                
+                dotNetRef.Dispose();
+                dotNetRef = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error in Dispose: {ex.Message}");
+        }
+    }
+}
