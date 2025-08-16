@@ -30,6 +30,10 @@ build_property.EnableCodeStyleSeverity =
 build_metadata.AdditionalFiles.TargetPath = QXBwLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
+[/Volumes/External-Disk/fdo-hackathon/DualNBackTrainer/Components/ThemeSelector.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9UaGVtZVNlbGVjdG9yLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
 [/Volumes/External-Disk/fdo-hackathon/DualNBackTrainer/Components/VisualGrid.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9WaXN1YWxHcmlkLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
@@ -70,6 +74,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = X0ltcG9ydHMucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
+[/Volumes/External-Disk/fdo-hackathon/DualNBackTrainer/Components/TopNavigation.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9Ub3BOYXZpZ2F0aW9uLnJhem9y
+build_metadata.AdditionalFiles.CssScope = b-gv49mlfwjm
+
 [/Volumes/External-Disk/fdo-hackathon/DualNBackTrainer/Layout/MainLayout.razor]
 build_metadata.AdditionalFiles.TargetPath = TGF5b3V0L01haW5MYXlvdXQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = b-aqzbscnh1n
@@ -77,3 +85,7 @@ build_metadata.AdditionalFiles.CssScope = b-aqzbscnh1n
 [/Volumes/External-Disk/fdo-hackathon/DualNBackTrainer/Layout/NavMenu.razor]
 build_metadata.AdditionalFiles.TargetPath = TGF5b3V0L05hdk1lbnUucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = b-ons3iwhmck
+
+[/Volumes/External-Disk/fdo-hackathon/DualNBackTrainer/Pages/Profile.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUHJvZmlsZS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-oar3pw79eq

@@ -2,6 +2,8 @@
 @using DualNBackTrainer.Models
 @using DualNBackTrainer.Services
 @inject IGameService GameService
+@inject IThemeService ThemeService
+@implements IDisposable
 
 <PageTitle>Settings - Dual N-Back Trainer</PageTitle>
 
@@ -13,6 +15,38 @@
         </div>
         <div class="card-body">
             
+            <div class="instruction-section">
+                <h2>Theme Settings</h2>
+                <p class="card-subtitle">Choose your preferred visual theme for the application</p>
+                <div class="theme-grid">
+                    @foreach (var theme in ThemeService.GetAvailableThemes())
+                    {
+                        <div class="theme-card @(currentTheme == theme.Key ? "selected" : "")" 
+                             @onclick="() => SelectTheme(theme.Key)">
+                            <div class="theme-preview" data-theme="@theme.Key">
+                                <div class="theme-preview-header">
+                                    <div class="theme-preview-circle primary"></div>
+                                    <div class="theme-preview-circle secondary"></div>
+                                    <div class="theme-preview-circle accent"></div>
+                                </div>
+                                <div class="theme-preview-body">
+                                    <div class="theme-preview-text main"></div>
+                                    <div class="theme-preview-text sub"></div>
+                                </div>
+                            </div>
+                            <div class="theme-info">
+                                <h4>@theme.DisplayName</h4>
+                                <p>@theme.Description</p>
+                                @if (currentTheme == theme.Key)
+                                {
+                                    <span class="theme-selected-badge">✓ Active</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
             <div class="instruction-section">
                 <h2>Difficulty Settings</h2>
                 <div class="flex gap-4">
@@ -214,16 +248,195 @@
         margin-top: 0.25rem;
         display: block;
     }
+
+    /* Theme selector styles */
+    .theme-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1rem;
+    }
+
+    .theme-card {
+        border: 2px solid var(--border-color);
+        border-radius: var(--border-radius);
+        padding: 1rem;
+        cursor: pointer;
+        transition: var(--transition);
+        background: var(--card-background);
+    }
+
+    .theme-card:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .theme-card.selected {
+        border-color: var(--primary-color);
+        background: linear-gradient(135deg, var(--primary-color)10, var(--card-background));
+    }
+
+    .theme-preview {
+        height: 80px;
+        border-radius: 6px;
+        overflow: hidden;
+        margin-bottom: 1rem;
+        position: relative;
+        border: 1px solid var(--border-color);
+    }
+
+    /* Light theme preview */
+    .theme-preview[data-theme="light"] {
+        background: #ffffff;
+        color: #212529;
+    }
+
+    .theme-preview[data-theme="light"] .theme-preview-header {
+        background: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .theme-preview[data-theme="light"] .primary { background: #0066cc; }
+    .theme-preview[data-theme="light"] .secondary { background: #6c757d; }
+    .theme-preview[data-theme="light"] .accent { background: #28a745; }
+    .theme-preview[data-theme="light"] .main { background: #212529; }
+    .theme-preview[data-theme="light"] .sub { background: #6c757d; }
+
+    /* Dark theme preview */
+    .theme-preview[data-theme="dark"] {
+        background: #2d2d2d;
+        color: #ffffff;
+    }
+
+    .theme-preview[data-theme="dark"] .theme-preview-header {
+        background: #1e1e1e;
+        border-bottom: 1px solid #404040;
+    }
+
+    .theme-preview[data-theme="dark"] .primary { background: #4dabf7; }
+    .theme-preview[data-theme="dark"] .secondary { background: #868e96; }
+    .theme-preview[data-theme="dark"] .accent { background: #51cf66; }
+    .theme-preview[data-theme="dark"] .main { background: #ffffff; }
+    .theme-preview[data-theme="dark"] .sub { background: #b0b0b0; }
+
+    /* Neon theme preview */
+    .theme-preview[data-theme="neon"] {
+        background: #16213e;
+        color: #00ffff;
+    }
+
+    .theme-preview[data-theme="neon"] .theme-preview-header {
+        background: #1a1a2e;
+        border-bottom: 1px solid #00ffff;
+    }
+
+    .theme-preview[data-theme="neon"] .primary { background: #00ffff; }
+    .theme-preview[data-theme="neon"] .secondary { background: #ff00ff; }
+    .theme-preview[data-theme="neon"] .accent { background: #00ff00; }
+    .theme-preview[data-theme="neon"] .main { background: #00ffff; }
+    .theme-preview[data-theme="neon"] .sub { background: #9999ff; }
+
+    /* Hot Dog Stand theme preview */
+    .theme-preview[data-theme="hotdog"] {
+        background: #ffff00;
+        color: #000000;
+    }
+
+    .theme-preview[data-theme="hotdog"] .theme-preview-header {
+        background: #ff0000;
+        border-bottom: 1px solid #000000;
+    }
+
+    .theme-preview[data-theme="hotdog"] .primary { background: #ff0000; }
+    .theme-preview[data-theme="hotdog"] .secondary { background: #800080; }
+    .theme-preview[data-theme="hotdog"] .accent { background: #008000; }
+    .theme-preview[data-theme="hotdog"] .main { background: #000000; }
+    .theme-preview[data-theme="hotdog"] .sub { background: #800000; }
+
+    .theme-preview-header {
+        height: 24px;
+        padding: 6px;
+        display: flex;
+        gap: 4px;
+        align-items: center;
+    }
+
+    .theme-preview-circle {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+
+    .theme-preview-body {
+        padding: 8px;
+        height: 56px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .theme-preview-text {
+        height: 6px;
+        border-radius: 2px;
+    }
+
+    .theme-preview-text.main {
+        width: 70%;
+    }
+
+    .theme-preview-text.sub {
+        width: 45%;
+    }
+
+    .theme-info h4 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.1rem;
+        color: var(--text-color);
+    }
+
+    .theme-info p {
+        margin: 0 0 0.5rem 0;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        line-height: 1.4;
+    }
+
+    .theme-selected-badge {
+        display: inline-block;
+        background: var(--success-color);
+        color: white;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
 </style>
 
 @code {
     private GameSettings settings = new();
     private bool showSaveMessage = false;
+    private string currentTheme = "light";
 
     protected override async Task OnInitializedAsync()
     {
         await GameService.InitializeAsync();
         settings = GameService.State.Settings;
+        currentTheme = await ThemeService.GetThemeAsync();
+        ThemeService.ThemeChanged += OnThemeChanged;
+    }
+
+    private async Task SelectTheme(string themeKey)
+    {
+        await ThemeService.SetThemeAsync(themeKey);
+        currentTheme = themeKey;
+        StateHasChanged();
+    }
+
+    private void OnThemeChanged(string newTheme)
+    {
+        currentTheme = newTheme;
+        InvokeAsync(StateHasChanged);
     }
 
     private async Task SaveSettings()
@@ -243,5 +456,10 @@
     private void ResetToDefaults()
     {
         settings = new GameSettings();
+    }
+
+    public void Dispose()
+    {
+        ThemeService.ThemeChanged -= OnThemeChanged;
     }
 }

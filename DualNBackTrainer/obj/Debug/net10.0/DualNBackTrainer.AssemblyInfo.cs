@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DualNBackTrainer")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d359f6c9407c48454e90e26c9f34cffa3f810cae")]
 [assembly: System.Reflection.AssemblyProductAttribute("DualNBackTrainer")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DualNBackTrainer")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

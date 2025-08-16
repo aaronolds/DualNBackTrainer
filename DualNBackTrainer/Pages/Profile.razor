@@ -1,0 +1,304 @@
+@page "/profile"
+@using DualNBackTrainer.Models
+@using DualNBackTrainer.Services
+@inject IUserService UserService
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+<div class="profile-container">
+    @if (isLoggedIn && currentUser != null)
+    {
+        <!-- User Profile View -->
+        <div class="profile-header">
+            <h1>@currentUser.DisplayName's Profile</h1>
+            <div class="profile-avatar">
+                @if (!string.IsNullOrEmpty(currentUser.ProfilePicture))
+                {
+                    <img src="@currentUser.ProfilePicture" alt="Profile Picture" />
+                }
+                else
+                {
+                    <div class="profile-initials">@currentUser.Initials</div>
+                }
+            </div>
+        </div>
+
+        <div class="profile-content">
+            <div class="profile-section">
+                <h2>Account Information</h2>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input @bind="currentUser.Username" id="username" type="text" class="form-control" />
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input @bind="currentUser.Email" id="email" type="email" class="form-control" />
+                </div>
+                
+                <div class="form-group">
+                    <label for="firstName">First Name</label>
+                    <input @bind="currentUser.FirstName" id="firstName" type="text" class="form-control" />
+                </div>
+                
+                <div class="form-group">
+                    <label for="lastName">Last Name</label>
+                    <input @bind="currentUser.LastName" id="lastName" type="text" class="form-control" />
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <h2>Game Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>@currentUser.HighestLevel</h3>
+                        <p>Highest Level</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>@currentUser.BestAccuracy.ToString("P1")</h3>
+                        <p>Best Accuracy</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>@currentUser.TotalGamesPlayed</h3>
+                        <p>Games Played</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>@currentUser.TotalScore</h3>
+                        <p>Total Score</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <button @onclick="UpdateProfile" class="btn btn-primary" disabled="@isLoading">
+                    @if (isLoading)
+                    {
+                        <span class="spinner"></span>
+                    }
+                    Update Profile
+                </button>
+                <button @onclick="Logout" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Login/Register View -->
+        <div class="auth-container">
+            <h1>@(isLoginMode ? "Login" : "Create Account")</h1>
+            
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger">@errorMessage</div>
+            }
+
+            <div class="auth-form">
+                @if (!isLoginMode)
+                {
+                    <div class="form-group">
+                        <label for="regUsername">Username</label>
+                        <input @bind="registerUser.Username" id="regUsername" type="text" class="form-control" />
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="regFirstName">First Name</label>
+                        <input @bind="registerUser.FirstName" id="regFirstName" type="text" class="form-control" />
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="regLastName">Last Name</label>
+                        <input @bind="registerUser.LastName" id="regLastName" type="text" class="form-control" />
+                    </div>
+                }
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    @if (isLoginMode)
+                    {
+                        <input @bind="loginEmail" id="email" type="email" class="form-control" />
+                    }
+                    else
+                    {
+                        <input @bind="registerUser.Email" id="email" type="email" class="form-control" />
+                    }
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    @if (isLoginMode)
+                    {
+                        <input @bind="loginPassword" id="password" type="password" class="form-control" />
+                    }
+                    else
+                    {
+                        <input @bind="registerUser.Password" id="password" type="password" class="form-control" />
+                    }
+                </div>
+
+                <div class="auth-actions">
+                    <button @onclick="@(isLoginMode ? Login : Register)" class="btn btn-primary" disabled="@isLoading">
+                        @if (isLoading)
+                        {
+                            <span class="spinner"></span>
+                        }
+                        @(isLoginMode ? "Login" : "Register")
+                    </button>
+                </div>
+
+                <div class="auth-toggle">
+                    @if (isLoginMode)
+                    {
+                        <p>Don't have an account? <button @onclick="() => isLoginMode = false" class="btn-link">Create one</button></p>
+                    }
+                    else
+                    {
+                        <p>Already have an account? <button @onclick="() => isLoginMode = true" class="btn-link">Login</button></p>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private bool isLoggedIn = false;
+    private bool isLoginMode = true;
+    private bool isLoading = false;
+    private string errorMessage = string.Empty;
+    
+    private User? currentUser;
+    private User registerUser = new User();
+    private string loginEmail = string.Empty;
+    private string loginPassword = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        UserService.OnUserChanged += OnUserChanged;
+        await CheckLoginStatus();
+    }
+
+    private async Task CheckLoginStatus()
+    {
+        isLoggedIn = await UserService.IsLoggedInAsync();
+        if (isLoggedIn)
+        {
+            currentUser = await UserService.GetCurrentUserAsync();
+        }
+        StateHasChanged();
+    }
+
+    private async Task Login()
+    {
+        if (string.IsNullOrWhiteSpace(loginEmail) || string.IsNullOrWhiteSpace(loginPassword))
+        {
+            errorMessage = "Please enter both email and password.";
+            return;
+        }
+
+        isLoading = true;
+        errorMessage = string.Empty;
+        
+        try
+        {
+            var success = await UserService.LoginAsync(loginEmail, loginPassword);
+            if (success)
+            {
+                await CheckLoginStatus();
+                Navigation.NavigateTo("/");
+            }
+            else
+            {
+                errorMessage = "Invalid email or password.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Login failed: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task Register()
+    {
+        if (string.IsNullOrWhiteSpace(registerUser.Username) || 
+            string.IsNullOrWhiteSpace(registerUser.Email) || 
+            string.IsNullOrWhiteSpace(registerUser.Password))
+        {
+            errorMessage = "Please fill in all required fields.";
+            return;
+        }
+
+        isLoading = true;
+        errorMessage = string.Empty;
+        
+        try
+        {
+            var success = await UserService.RegisterAsync(registerUser);
+            if (success)
+            {
+                await CheckLoginStatus();
+                Navigation.NavigateTo("/");
+            }
+            else
+            {
+                errorMessage = "Registration failed. User may already exist.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Registration failed: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task UpdateProfile()
+    {
+        if (currentUser == null) return;
+
+        isLoading = true;
+        errorMessage = string.Empty;
+        
+        try
+        {
+            var success = await UserService.UpdateUserAsync(currentUser);
+            if (success)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Profile updated successfully!");
+            }
+            else
+            {
+                errorMessage = "Failed to update profile.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Update failed: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task Logout()
+    {
+        await UserService.LogoutAsync();
+        Navigation.NavigateTo("/");
+    }
+
+    private void OnUserChanged()
+    {
+        InvokeAsync(CheckLoginStatus);
+    }
+
+    public void Dispose()
+    {
+        UserService.OnUserChanged -= OnUserChanged;
+    }
+}

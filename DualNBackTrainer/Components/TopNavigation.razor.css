@@ -1,0 +1,227 @@
+/* Top Navigation styling */
+.top-nav {
+    background-color: var(--surface-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.75rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    transition: var(--transition-theme);
+}
+
+.nav-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.nav-brand .brand-link {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--primary-color);
+    text-decoration: none;
+    transition: var(--transition-theme);
+}
+
+.nav-brand .brand-link:hover {
+    color: var(--primary-hover);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.nav-link {
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius);
+    transition: var(--transition-theme);
+    font-weight: 500;
+}
+
+.nav-link:hover {
+    color: var(--text-color);
+    background-color: var(--background-color);
+}
+
+.nav-link.active {
+    color: var(--primary-color);
+    background-color: var(--background-color);
+}
+
+.profile-link {
+    background-color: var(--primary-color);
+    color: white !important;
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius);
+}
+
+.profile-link:hover {
+    background-color: var(--primary-hover) !important;
+    color: white !important;
+}
+
+/* User menu styling */
+.user-menu {
+    position: relative;
+}
+
+.user-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: var(--border-radius);
+    transition: var(--transition-theme);
+    color: var(--text-color);
+}
+
+.user-button:hover {
+    background-color: var(--background-color);
+}
+
+.user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--border-color);
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.user-initials {
+    color: white;
+    font-weight: bold;
+    font-size: 0.875rem;
+}
+
+.user-name {
+    font-weight: 500;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.user-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background-color: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-lg);
+    min-width: 150px;
+    z-index: 1001;
+    margin-top: 0.5rem;
+}
+
+.dropdown-item {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    color: var(--text-color);
+    text-decoration: none;
+    border: none;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    transition: var(--transition-theme);
+}
+
+.dropdown-item:hover {
+    background-color: var(--surface-color);
+}
+
+.logout-btn {
+    color: var(--error-color);
+    border-top: 1px solid var(--border-color);
+}
+
+.logout-btn:hover {
+    background-color: var(--feedback-error);
+}
+
+/* Theme-specific enhancements */
+[data-theme="neon"] .top-nav {
+    box-shadow: 0 0 10px var(--primary-color);
+}
+
+[data-theme="neon"] .nav-link.active {
+    box-shadow: 0 0 5px var(--primary-color);
+}
+
+[data-theme="neon"] .user-dropdown {
+    box-shadow: 0 0 15px var(--primary-color);
+}
+
+[data-theme="hotdog"] .nav-brand .brand-link {
+    text-transform: uppercase;
+    text-shadow: 1px 1px 0px var(--border-color);
+}
+
+[data-theme="hotdog"] .nav-link {
+    font-weight: bold;
+    border: 1px solid transparent;
+}
+
+[data-theme="hotdog"] .nav-link:hover {
+    border-color: var(--border-color);
+}
+
+[data-theme="hotdog"] .top-nav {
+    border-bottom: 2px solid var(--border-color);
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .nav-container {
+        padding: 0 0.5rem;
+    }
+    
+    .nav-links {
+        gap: 0.5rem;
+    }
+    
+    .nav-link {
+        padding: 0.5rem;
+        font-size: 0.875rem;
+    }
+    
+    .user-name {
+        display: none;
+    }
+    
+    .nav-brand .brand-link {
+        font-size: 1.25rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .nav-links {
+        gap: 0.25rem;
+    }
+    
+    .nav-link {
+        padding: 0.5rem 0.5rem;
+        font-size: 0.75rem;
+    }
+}

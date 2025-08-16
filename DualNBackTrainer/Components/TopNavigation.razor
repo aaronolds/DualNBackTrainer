@@ -1,0 +1,106 @@
+@using DualNBackTrainer.Services
+@using DualNBackTrainer.Models
+@inject IUserService UserService
+@inject NavigationManager Navigation
+@implements IDisposable
+
+<nav class="top-nav">
+    <div class="nav-container">
+        <div class="nav-brand">
+            <a href="/" class="brand-link">Dual N-Back Trainer</a>
+        </div>
+        
+        <div class="nav-links">
+            <a href="/" class="nav-link @GetActiveClass("/")">Train</a>
+            <a href="/instructions" class="nav-link @GetActiveClass("/instructions")">Instructions</a>
+            <a href="/statistics" class="nav-link @GetActiveClass("/statistics")">Statistics</a>
+            <a href="/settings" class="nav-link @GetActiveClass("/settings")">Settings</a>
+            
+            @if (isLoggedIn && currentUser != null)
+            {
+                <div class="user-menu">
+                    <button @onclick="ToggleUserMenu" class="user-button">
+                        <div class="user-avatar">
+                            @if (!string.IsNullOrEmpty(currentUser.ProfilePicture))
+                            {
+                                <img src="@currentUser.ProfilePicture" alt="Profile" />
+                            }
+                            else
+                            {
+                                <span class="user-initials">@currentUser.Initials</span>
+                            }
+                        </div>
+                        <span class="user-name">@currentUser.DisplayName</span>
+                    </button>
+                    
+                    @if (showUserMenu)
+                    {
+                        <div class="user-dropdown">
+                            <a href="/profile" class="dropdown-item" @onclick="CloseUserMenu">Profile</a>
+                            <button @onclick="Logout" class="dropdown-item logout-btn">Logout</button>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <a href="/profile" class="nav-link profile-link">Login</a>
+            }
+        </div>
+    </div>
+</nav>
+
+@code {
+    private bool isLoggedIn = false;
+    private bool showUserMenu = false;
+    private User? currentUser;
+
+    protected override async Task OnInitializedAsync()
+    {
+        UserService.OnUserChanged += OnUserChanged;
+        await CheckLoginStatus();
+    }
+
+    private async Task CheckLoginStatus()
+    {
+        isLoggedIn = await UserService.IsLoggedInAsync();
+        if (isLoggedIn)
+        {
+            currentUser = await UserService.GetCurrentUserAsync();
+        }
+        StateHasChanged();
+    }
+
+    private void OnUserChanged()
+    {
+        InvokeAsync(CheckLoginStatus);
+    }
+
+    private string GetActiveClass(string path)
+    {
+        var currentPath = new Uri(Navigation.Uri).AbsolutePath;
+        return currentPath == path ? "active" : "";
+    }
+
+    private void ToggleUserMenu()
+    {
+        showUserMenu = !showUserMenu;
+    }
+
+    private void CloseUserMenu()
+    {
+        showUserMenu = false;
+    }
+
+    private async Task Logout()
+    {
+        await UserService.LogoutAsync();
+        showUserMenu = false;
+        Navigation.NavigateTo("/");
+    }
+
+    public void Dispose()
+    {
+        UserService.OnUserChanged -= OnUserChanged;
+    }
+}

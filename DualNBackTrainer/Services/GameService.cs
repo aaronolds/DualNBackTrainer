@@ -24,7 +24,7 @@ public interface IGameService
 public class GameService : IGameService, IDisposable
 {
     private readonly IAudioService _audioService;
-    private readonly IStorageService _storageService;
+    private readonly IGameStorageService _storageService;
     private readonly Random _random = new();
     private System.Timers.Timer? _gameTimer;
     private bool _isDisposed = false;
@@ -35,7 +35,7 @@ public class GameService : IGameService, IDisposable
     public event Action<Stimulus>? StimulusPresented;
     public event Action<string>? FeedbackReceived;
 
-    public GameService(IAudioService audioService, IStorageService storageService)
+    public GameService(IAudioService audioService, IGameStorageService storageService)
     {
         _audioService = audioService;
         _storageService = storageService;
@@ -286,17 +286,12 @@ public class GameService : IGameService, IDisposable
     {
         try
         {
-            await _storageService.SetItemAsync(StorageKeys.GameSettings, State.Settings);
-            await _storageService.SetItemAsync(StorageKeys.SessionHistory, State.SessionHistory);
+            await _storageService.SaveSettingsAsync(State.Settings);
             
-            var progress = new
+            if (State.CurrentSession.EndTime.HasValue)
             {
-                State.CurrentStreak,
-                State.BestStreak,
-                State.TotalGamesPlayed,
-                State.LevelStats
-            };
-            await _storageService.SetItemAsync(StorageKeys.UserProgress, progress);
+                await _storageService.SaveSessionAsync(State.CurrentSession);
+            }
         }
         catch (Exception ex)
         {
@@ -308,19 +303,18 @@ public class GameService : IGameService, IDisposable
     {
         try
         {
-            var settings = await _storageService.GetItemAsync<GameSettings>(StorageKeys.GameSettings);
-            if (settings != null)
-                State.Settings = settings;
+            var settings = await _storageService.LoadSettingsAsync();
+            State.Settings = settings;
 
-            var history = await _storageService.GetItemAsync<List<GameSession>>(StorageKeys.SessionHistory);
-            if (history != null)
-                State.SessionHistory = history;
+            var history = await _storageService.LoadSessionHistoryAsync();
+            State.SessionHistory = history;
 
-            var progress = await _storageService.GetItemAsync<dynamic>(StorageKeys.UserProgress);
-            if (progress != null)
+            // Check if backend is available for future syncing
+            var isBackendAvailable = await _storageService.IsBackendAvailableAsync();
+            if (isBackendAvailable)
             {
-                // Note: This would need proper deserialization in a real implementation
-                // For now, we'll keep the default values
+                Console.WriteLine("Backend is available for syncing");
+                await _storageService.SyncWithBackendAsync();
             }
         }
         catch (Exception ex)

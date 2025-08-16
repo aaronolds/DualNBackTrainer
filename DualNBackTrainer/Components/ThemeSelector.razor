@@ -1,0 +1,99 @@
+@using DualNBackTrainer.Services
+@inject IThemeService ThemeService
+@implements IDisposable
+
+<div class="theme-selector-compact">
+    <label for="theme-select" class="theme-label">🎨</label>
+    <select id="theme-select" class="theme-select" value="@_currentTheme" @onchange="OnThemeChanged" title="Change Theme">
+        @foreach (var theme in ThemeService.GetAvailableThemes())
+        {
+            <option value="@theme.Key" title="@theme.Description">
+                @theme.DisplayName
+            </option>
+        }
+    </select>
+</div>
+
+<style>
+    .theme-selector-compact {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: var(--card-background);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius, 0.25rem);
+        padding: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .theme-selector-compact:hover {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 10px var(--shadow-color);
+    }
+
+    .theme-label {
+        font-size: 1rem;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .theme-select {
+        background: transparent;
+        border: none;
+        color: var(--text-color);
+        font-size: 0.875rem;
+        cursor: pointer;
+        outline: none;
+        font-weight: 500;
+    }
+
+    .theme-select option {
+        background: var(--card-background);
+        color: var(--text-color);
+    }
+
+    /* Neon theme glow effect */
+    [data-theme="neon"] .theme-selector-compact {
+        box-shadow: 0 0 10px var(--primary-color);
+    }
+
+    [data-theme="neon"] .theme-selector-compact:hover {
+        box-shadow: 0 0 15px var(--primary-color), 0 0 25px var(--primary-color);
+    }
+
+    /* Hot Dog Stand theme styling */
+    [data-theme="hotdog"] .theme-selector-compact {
+        border: 2px solid var(--border-color);
+        font-weight: bold;
+    }
+</style>
+
+@code {
+    private string _currentTheme = "light";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _currentTheme = await ThemeService.GetThemeAsync();
+        ThemeService.ThemeChanged += OnThemeChangedFromService;
+        StateHasChanged();
+    }
+
+    private async Task OnThemeChanged(ChangeEventArgs e)
+    {
+        if (e.Value?.ToString() is string newTheme)
+        {
+            await ThemeService.SetThemeAsync(newTheme);
+        }
+    }
+
+    private void OnThemeChangedFromService(string newTheme)
+    {
+        _currentTheme = newTheme;
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        ThemeService.ThemeChanged -= OnThemeChangedFromService;
+    }
+}

@@ -4,7 +4,7 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
   "mainAssemblyName": "DualNBackTrainer",
   "applicationEnvironment": "Development",
   "resources": {
-    "hash": "sha256-LJho0xpLJdR8WXhwEiPVmnwaGN5oqpngOdG5ESxaR5U=",
+    "hash": "sha256-BC0YM/JftBRLkf7xf0nc9LLfZFFH5lr+NnmR5W+VgZk=",
     "fingerprinting": {
       "Microsoft.AspNetCore.Authorization.twvoe4i3cw.wasm": "Microsoft.AspNetCore.Authorization.wasm",
       "Microsoft.AspNetCore.Components.it9pxi1m5i.wasm": "Microsoft.AspNetCore.Components.wasm",
@@ -208,8 +208,8 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
       "icudt_CJK.tjcz0u77k5.dat": "icudt_CJK.dat",
       "icudt_EFIGS.tptq2av103.dat": "icudt_EFIGS.dat",
       "icudt_no_CJK.lfu7j35m59.dat": "icudt_no_CJK.dat",
-      "DualNBackTrainer.eawtz7wnb2.wasm": "DualNBackTrainer.wasm",
-      "DualNBackTrainer.o8x6s7qcoi.pdb": "DualNBackTrainer.pdb"
+      "DualNBackTrainer.9t716y3wcz.wasm": "DualNBackTrainer.wasm",
+      "DualNBackTrainer.hl6nm0lzkm.pdb": "DualNBackTrainer.pdb"
     },
     "jsModuleNative": {
       "dotnet.native.d2o46nkjs3.js": "sha256-Kyu6WJ46ITbSY1J3a8DAsRt0ROxtE9pqyQFwPdrImFU="
@@ -424,10 +424,10 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
       "WindowsBase.h6duhsnm6a.wasm": "sha256-OS+VZnY14rYcDkajyI0DrLeazMHrbMYN1IMcdY6eP94=",
       "mscorlib.9uv8avm4sv.wasm": "sha256-zyajdEri+uSa0gsuL3Mw7DDnLspCzoWHEEOiLGxrspE=",
       "netstandard.uvlavjxdfv.wasm": "sha256-SoiRD6K8wfMCeigk/0Xx3v5abI1jx/xbbib88IeIGlA=",
-      "DualNBackTrainer.eawtz7wnb2.wasm": "sha256-SnjycraisEG+Tq28ymHLVhaEKBW7IZKKZHjrAsqGNhs="
+      "DualNBackTrainer.9t716y3wcz.wasm": "sha256-M2S+RYMD3XfRHaRWw/wvdBHc8d+vQ5QBl0jgHMt2BOQ="
     },
     "pdb": {
-      "DualNBackTrainer.o8x6s7qcoi.pdb": "sha256-OFqQHX272pqTTLDWAs/cTgV0lNU8Ckjlxw3BCu9rqEo="
+      "DualNBackTrainer.hl6nm0lzkm.pdb": "sha256-JWev0w6S1WEOL2s89Cp9BP2mXzQU/kNOdlIydAclCOc="
     }
   },
   "cacheBootResources": true,

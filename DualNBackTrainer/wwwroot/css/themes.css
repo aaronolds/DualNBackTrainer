@@ -1,0 +1,216 @@
+/* Theme System - CSS Custom Properties */
+
+:root {
+  /* Default Light Theme */
+  --primary-color: #0066cc;
+  --primary-hover: #0052a3;
+  --secondary-color: #6c757d;
+  --success-color: #28a745/* Enhanced theme animations */
+* {
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* Neon theme specific effects */ #ffc107;
+  --error-color: #dc3545;
+  --info-color: #17a2b8;
+  
+  --background-color: #ffffff;
+  --surface-color: #f8f9fa;
+  --card-background: #ffffff;
+  --text-color: #212529;
+  --text-muted: #6c757d;
+  --border-color: #dee2e6;
+  --shadow-color: rgba(0, 0, 0, 0.1);
+  
+  --game-grid-bg: #f8f9fa;
+  --game-grid-active: #007bff;
+  --game-grid-border: #dee2e6;
+  --feedback-success: #d4edda;
+  --feedback-error: #f8d7da;
+  
+  /* Theme transition properties */
+  --transition-theme: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Dark Theme */
+[data-theme="dark"] {
+  --primary-color: #4dabf7;
+  --primary-hover: #339af0;
+  --secondary-color: #868e96;
+  --success-color: #51cf66;
+  --warning-color: #ffd43b;
+  --error-color: #ff6b6b;
+  --info-color: #74c0fc;
+  
+  --background-color: #121212;
+  --surface-color: #1e1e1e;
+  --card-background: #2d2d2d;
+  --text-color: #ffffff;
+  --text-muted: #b0b0b0;
+  --border-color: #404040;
+  --shadow-color: rgba(0, 0, 0, 0.3);
+  
+  --game-grid-bg: #2d2d2d;
+  --game-grid-active: #4dabf7;
+  --game-grid-border: #404040;
+  --feedback-success: #2b5a3e;
+  --feedback-error: #5a2d2d;
+}
+
+/* Neon Theme */
+[data-theme="neon"] {
+  --primary-color: #00ffff;
+  --primary-hover: #00e6e6;
+  --secondary-color: #ff00ff;
+  --success-color: #00ff00;
+  --warning-color: #ffff00;
+  --error-color: #ff0066;
+  --info-color: #6666ff;
+  
+  --background-color: #0a0a0a;
+  --surface-color: #1a1a2e;
+  --card-background: #16213e;
+  --text-color: #00ffff;
+  --text-muted: #9999ff;
+  --border-color: #00ffff;
+  --shadow-color: rgba(0, 255, 255, 0.3);
+  
+  --game-grid-bg: #16213e;
+  --game-grid-active: #00ff00;
+  --game-grid-border: #00ffff;
+  --feedback-success: #003300;
+  --feedback-error: #330011;
+}
+
+/* Hot Dog Stand Theme (Windows 3.1 nostalgic) */
+[data-theme="hotdog"] {
+  --primary-color: #ff0000;
+  --primary-hover: #cc0000;
+  --secondary-color: #800080;
+  --success-color: #008000;
+  --warning-color: #ffff00;
+  --error-color: #ff0000;
+  --info-color: #0000ff;
+  
+  --background-color: #ff0000;
+  --surface-color: #ffff00;
+  --card-background: #ffff00;
+  --text-color: #000000;
+  --text-muted: #800000;
+  --border-color: #000000;
+  --shadow-color: rgba(0, 0, 0, 0.5);
+  
+  --game-grid-bg: #ffff00;
+  --game-grid-active: #ff0000;
+  --game-grid-border: #000000;
+  --feedback-success: #90ee90;
+  --feedback-error: #ffb6c1;
+}
+
+/* Apply theme colors to existing components */
+body {
+  background-color: var(--background-color);
+  color: var(--text-color);
+  transition: var(--transition-theme);
+}
+
+.card {
+  background-color: var(--card-background);
+  border-color: var(--border-color);
+  color: var(--text-color);
+  box-shadow: 0 2px 4px var(--shadow-color);
+  transition: var(--transition-theme);
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  transition: var(--transition-theme);
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.btn-secondary {
+  background-color: var(--secondary-color);
+  border-color: var(--secondary-color);
+  transition: var(--transition-theme);
+}
+
+.text-muted {
+  color: var(--text-muted) !important;
+}
+
+/* Theme-specific game grid styling */
+.grid-cell {
+  background-color: var(--game-grid-bg);
+  border-color: var(--game-grid-border);
+  transition: var(--transition-theme);
+}
+
+.grid-cell.active {
+  background-color: var(--game-grid-active);
+  box-shadow: 0 0 10px var(--game-grid-active);
+}
+
+/* Enhanced theme animations */
+* {
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+[data-theme="neon"] .card {
+  border: 2px solid var(--primary-color);
+  box-shadow: 0 0 20px var(--shadow-color);
+}
+
+[data-theme="neon"] .btn {
+  text-shadow: 0 0 10px currentColor;
+  border: 2px solid currentColor;
+}
+
+[data-theme="neon"] .grid-cell.active {
+  animation: neon-pulse 1s infinite alternate;
+}
+
+@keyframes neon-pulse {
+  from { box-shadow: 0 0 10px var(--game-grid-active); }
+  to { box-shadow: 0 0 20px var(--game-grid-active), 0 0 30px var(--game-grid-active); }
+}
+
+/* Hot Dog Stand theme specific styling */
+[data-theme="hotdog"] .card {
+  border: 3px solid var(--border-color);
+  font-weight: bold;
+}
+
+[data-theme="hotdog"] .btn {
+  font-weight: bold;
+  text-transform: uppercase;
+  border: 2px solid var(--border-color);
+}
+
+[data-theme="hotdog"] h1, [data-theme="hotdog"] h2, [data-theme="hotdog"] h3 {
+  text-shadow: 2px 2px 0px var(--border-color);
+}
+
+/* Theme transition animations */
+* {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Theme selector styling */
+.theme-selector {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+}
+
+.theme-selector select {
+  background-color: var(--card-background);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+}

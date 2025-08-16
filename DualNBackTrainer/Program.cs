@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using DualNBackTrainer;
 using DualNBackTrainer.Services;
+using DualNBackTrainer.Services.Api;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -9,9 +10,16 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 
-// Register our services
+// Register API service with separate HttpClient for backend communication
+builder.Services.AddScoped<HttpClient>(sp => new HttpClient());
+builder.Services.AddScoped<IApiService, ApiService>();
+
+// Register services for dependency injection
 builder.Services.AddScoped<IAudioService, AudioService>();
 builder.Services.AddScoped<IStorageService, LocalStorageService>();
+builder.Services.AddScoped<IGameStorageService, GameStorageService>();
 builder.Services.AddScoped<IGameService, GameService>();
+builder.Services.AddScoped<IThemeService, ThemeService>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 await builder.Build().RunAsync();
