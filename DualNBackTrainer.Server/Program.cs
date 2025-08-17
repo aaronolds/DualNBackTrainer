@@ -1,4 +1,22 @@
+using Microsoft.EntityFrameworkCore;
+using DualNBackTrainer.Server.Data;
+using DualNBackTrainer.Server.Repositories;
+using DualNBackTrainer.Server.Services;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Add Entity Framework and SQLite
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Register repositories
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IUserSettingsRepository, UserSettingsRepository>();
+builder.Services.AddScoped<IGameSessionRepository, GameSessionRepository>();
+builder.Services.AddScoped<IStatisticsRepository, StatisticsRepository>();
+
+// Register database seeder
+builder.Services.AddScoped<DatabaseSeeder>();
 
 // Add services to the container.
 builder.Services.AddControllers();
@@ -18,6 +36,13 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// Seed database
+using (var scope = app.Services.CreateScope())
+{
+    var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
+    await seeder.SeedAsync();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
