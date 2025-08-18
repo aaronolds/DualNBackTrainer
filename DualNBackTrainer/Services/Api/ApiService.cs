@@ -1,6 +1,8 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Extensions.Options;
 using DualNBackTrainer.Models;
+using DualNBackTrainer.Configuration;
 
 namespace DualNBackTrainer.Services.Api
 {
@@ -10,10 +12,10 @@ namespace DualNBackTrainer.Services.Api
         private readonly string _baseUrl;
         private readonly JsonSerializerOptions _jsonOptions;
 
-        public ApiService(HttpClient httpClient)
+        public ApiService(HttpClient httpClient, IOptions<ApiSettings> apiSettings)
         {
             _httpClient = httpClient;
-            _baseUrl = "http://localhost:5000/api";
+            _baseUrl = apiSettings.Value.BaseUrl;
             _jsonOptions = new JsonSerializerOptions
             {
                 PropertyNamingPolicy = JsonNamingPolicy.CamelCase
